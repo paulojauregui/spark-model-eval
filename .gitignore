@@ -1,0 +1,9 @@
+bin/
+dist/
+*.test
+*.out
+coverage.txt
+.DS_Store
+.env
+*.bundle
+experiments/tmp/

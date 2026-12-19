@@ -1,0 +1,18 @@
+id: qwen38-fp4
+display_name: "NVIDIA Qwen3.8-Flash-Next-FP4 (Control M0)"
+model_id: "nvidia/Qwen3.8-Flash-Next-FP4-Local"
+quantization: "NVFP4-ModelOpt-Mixed"
+active_params_billions: 6.0
+total_params_billions: 180.0
+systemd_service: "vllm-qwen38.service"
+compose_dir: "/home/paulo/infrastructure/local-llm/Qwen3.8-Flash-Next"
+container_name: "qwen38-spark"
+vllm_image: "eugr/spark-vllm-b12x:latest"
+gpu_memory_utilization: 0.80
+max_model_len: 262144
+spec_decode_method: "mtp"
+spec_decode_tokens: 4
+temperature: 1.0
+top_p: 0.95
+top_k: 0
+co_residency_eligible: false

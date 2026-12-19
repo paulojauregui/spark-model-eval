@@ -1,0 +1,20 @@
+id: glimmer15-bf16
+display_name: "Meta Muse Glimmer 1.5 30B BF16 + DFlash-2 (Reference M1)"
+model_id: "meta-models/Muse-Glimmer-1.5-30B"
+quantization: "BF16"
+active_params_billions: 30.0
+total_params_billions: 31.8
+compose_dir: "/home/paulo/local-llm/Muse-Glimmer-1.5"
+compose_profile: "bf16"
+container_name: "glimmer15-bf16"
+vllm_image: "eugr/spark-vllm:nightly-20261218"
+gpu_memory_utilization: 0.78
+max_model_len: 131072
+spec_decode_method: "dflash"
+spec_decode_draft_model: "meta-models/Muse-Glimmer-1.5-30B-assistant"
+spec_decode_tokens: 15
+temperature: 1.0
+top_p: 0.95
+top_k: 64
+reasoning_effort: "high"
+co_residency_eligible: false

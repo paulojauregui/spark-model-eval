@@ -1,0 +1,16 @@
+id: T13
+title: "Go Run and Quota Store Modularization"
+tier: tier2_refactor
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/m13/store.go
+  - internal/m13/types.go
+  - internal/m13/runs.go
+  - internal/m13/quota.go
+spec_markdown: "suites/v1/specs/T13.md"
+verification_command: >-
+  test -s internal/m13/types.go && test -s internal/m13/runs.go && test -s internal/m13/quota.go && test -s internal/m13/store.go && test "$(wc -l < internal/m13/store.go)" -lt 120 && go vet ./internal/m13/... && { out=$(go test -v -race -count=1 ./internal/m13/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 420
+calibration: true

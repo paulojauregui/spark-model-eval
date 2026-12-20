@@ -1,0 +1,16 @@
+id: T16
+title: "Go Hardware and Prometheus Metrics Modularization"
+tier: tier2_refactor
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/m16/hardware.go
+  - internal/m16/meminfo.go
+  - internal/m16/prometheus.go
+  - internal/m16/summary.go
+spec_markdown: "suites/v1/specs/T16.md"
+verification_command: >-
+  test -s internal/m16/meminfo.go && test -s internal/m16/prometheus.go && test -s internal/m16/summary.go && test -s internal/m16/hardware.go && test "$(wc -l < internal/m16/hardware.go)" -lt 120 && go vet ./internal/m16/... && { out=$(go test -v -race -count=1 ./internal/m16/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 420
+calibration: false

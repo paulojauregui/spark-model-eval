@@ -1,0 +1,14 @@
+id: T01
+title: "Go AES-256-GCM Token Cipher"
+tier: tier1_synthesis
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/t01/cipher.go
+  - internal/t01/cipher_test.go
+spec_markdown: "suites/v1/specs/T01.md"
+verification_command: >-
+  go vet ./internal/t01/... && { out=$(go test -v -race -count=1 ./internal/t01/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 300
+calibration: true

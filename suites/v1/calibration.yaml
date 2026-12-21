@@ -1,0 +1,15 @@
+id: "exp-v1-calibration"
+name: "Spark Coding Eval v1 Calibration"
+description: "6-task calibration matrix covering 2 tasks per tier (1 Go and 1 Python each) for pre-flight harness and profile validation."
+mlflow_experiment: "spark-coding-eval-v1"
+seeds:
+  - 101
+profile_paths:
+  - profiles/glimmer15-nvfp4.yaml
+task_paths:
+  - suites/v1/tasks/T01.yaml
+  - suites/v1/tasks/T07.yaml
+  - suites/v1/tasks/T13.yaml
+  - suites/v1/tasks/T17.yaml
+  - suites/v1/tasks/T21.yaml
+  - suites/v1/tasks/T26.yaml

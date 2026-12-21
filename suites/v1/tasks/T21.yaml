@@ -1,0 +1,13 @@
+id: T21
+title: "Go Concurrent Cache Data Race Fix"
+tier: tier3_debug
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/b21/cache.go
+spec_markdown: "suites/v1/specs/T21.md"
+verification_command: >-
+  go vet ./internal/b21/... && { out=$(go test -v -race -count=1 -timeout 30s ./internal/b21/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 360
+calibration: true

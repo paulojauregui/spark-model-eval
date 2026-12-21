@@ -3163,13 +3163,19 @@ import (
 
 func TestCacheConcurrentAccess(t *testing.T) {
 	c := NewCache()
+	for i := 0; i < 20; i++ {
+		c.Set("key-"+strconv.Itoa(i), "init")
+	}
+
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 
 	for r := 0; r < 8; r++ {
 		wg.Add(1)
 		go func(reader int) {
 			defer wg.Done()
-			for i := 0; i < 200; i++ {
+			<-start
+			for i := 0; i < 500; i++ {
 				c.Get("key-" + strconv.Itoa(i%20))
 			}
 		}(r)
@@ -3178,11 +3184,13 @@ func TestCacheConcurrentAccess(t *testing.T) {
 		wg.Add(1)
 		go func(writer int) {
 			defer wg.Done()
-			for i := 0; i < 200; i++ {
+			<-start
+			for i := 0; i < 500; i++ {
 				c.Set("key-"+strconv.Itoa(i%20), strconv.Itoa(writer))
 			}
 		}(w)
 	}
+	close(start)
 	wg.Wait()
 
 	if got := c.Hits(); got < 0 {

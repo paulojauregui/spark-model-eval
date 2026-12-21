@@ -56,7 +56,7 @@ subcommands:
   baseline-mine --langfuse-url <url> --model <id> [--limit-pages N] [--mlflow-url <url>] [--mlflow-experiment <name>]
   report        --input <trials.json> --out <report.md> [--experiment-name <name>] [--control-profile <id>] [--ref-profile <id>] [--candidate-profile <id>]
   init-suite    --dir <path>
-  run           --manifest <path> [--repo-root .] [--seed-repo <dir>] [--worktree-root <dir>] [--profile <id>] [--calibration-only] [--reasoning-effort <effort>] [--spec-decode-tokens <int>] [--contention <isolated|co_resident>] [--skip-profile-switch] [--ssh-host <host>] [--vllm-url <url>] [--worker-python <path>] [--worker-script <path>] [--trials-out <path>] [--report-out <path>] [--mlflow-url <url>] [--langfuse-url <url>]
+  run           --manifest <path> [--repo-root .] [--seed-repo <dir>] [--worktree-root <dir>] [--profile <id>] [--calibration-only] [--reasoning-effort <effort>] [--spec-decode-tokens <int>] [--min-timeout-sec <int>] [--contention <isolated|co_resident>] [--skip-profile-switch] [--ssh-host <host>] [--vllm-url <url>] [--worker-python <path>] [--worker-script <path>] [--trials-out <path>] [--report-out <path>] [--mlflow-url <url>] [--langfuse-url <url>]
 `
 	baselineDefaultLimitPages = 10
 )

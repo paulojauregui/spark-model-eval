@@ -12,5 +12,5 @@ target_files:
 spec_markdown: "suites/v1/specs/T17.md"
 verification_command: >-
   test -s src/benchpy/m17/errors.py && test -s src/benchpy/m17/chunking.py && test -s src/benchpy/m17/audio.py && test -s src/benchpy/m17/tts_monolith.py && test "$(wc -l < src/benchpy/m17/tts_monolith.py)" -lt 120 && { out=$(PYTHONPATH=src python3 -m unittest -v tests/test_m17.py 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -Eq '^Ran [1-9][0-9]* tests? '; }
-timeout_sec: 420
+timeout_sec: 900
 calibration: true

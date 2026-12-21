@@ -297,6 +297,7 @@ func TestExecuteValidationAndFilters(t *testing.T) {
 		{name: "blank worktree root", mutate: func(c *runner.RunConfig) { c.WorktreeRoot = "" }},
 		{name: "bad regime", mutate: func(c *runner.RunConfig) { c.ContentionRegime = "burst" }},
 		{name: "negative spec tokens", mutate: func(c *runner.RunConfig) { c.OverrideSpecDecodeTokens = -1 }},
+		{name: "negative min timeout", mutate: func(c *runner.RunConfig) { c.MinTimeoutSec = -1 }},
 	}
 	for _, tc := range invalid {
 		t.Run(tc.name, func(t *testing.T) {
@@ -740,4 +741,56 @@ func TestExecuteProfileSwitchRestoreMetricsURLAndCancel(t *testing.T) {
 			t.Fatalf("RestoreProduction did not restart service under cancel; commands=%v", cmds.commands())
 		}
 	})
+}
+
+// TestExecuteMinTimeoutSecFloor pins the RunConfig.MinTimeoutSec clamp applied
+// to each task timeout before the request reaches the driver.
+//
+// Pre-conditions: fixture task T01 is calibration-only with timeout_sec 30 and
+// the manifest declares two seeds.
+// Post-conditions: each subtest drives two trials whose recorded requests all
+// carry the expected effective Task.TimeoutSec.
+func TestExecuteMinTimeoutSecFloor(t *testing.T) {
+	tests := []struct {
+		name           string
+		minTimeoutSec  int
+		wantTimeoutSec int
+	}{
+		{name: "zero preserves task timeout", minTimeoutSec: 0, wantTimeoutSec: 30},
+		{name: "smaller floor does not lower task timeout", minTimeoutSec: 20, wantTimeoutSec: 30},
+		{name: "equal floor preserves task timeout", minTimeoutSec: 30, wantTimeoutSec: 30},
+		{name: "larger floor raises task timeout", minTimeoutSec: 720, wantTimeoutSec: 720},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := baseConfig(t)
+			cfg.FilterProfileID = "glimmer15-nvfp4"
+			cfg.CalibrationOnly = true
+			cfg.MinTimeoutSec = tc.minTimeoutSec
+
+			drv, ok := cfg.Driver.(*fakeDriver)
+			if !ok {
+				t.Fatal("base config driver is not *fakeDriver")
+			}
+
+			records, err := runner.Execute(context.Background(), cfg)
+			if err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+			if len(records) != 2 {
+				t.Fatalf("len(records) = %d, want 2", len(records))
+			}
+
+			reqs := drv.snapshot()
+			if len(reqs) != 2 {
+				t.Fatalf("driver requests = %d, want 2", len(reqs))
+			}
+			for _, req := range reqs {
+				if req.Task.TimeoutSec != tc.wantTimeoutSec {
+					t.Fatalf("trial %s Task.TimeoutSec = %d, want %d", req.TrialID, req.Task.TimeoutSec, tc.wantTimeoutSec)
+				}
+			}
+		})
+	}
 }

@@ -12,5 +12,5 @@ target_files:
 spec_markdown: "suites/v1/specs/T16.md"
 verification_command: >-
   test -s internal/m16/meminfo.go && test -s internal/m16/prometheus.go && test -s internal/m16/summary.go && test -s internal/m16/hardware.go && test "$(wc -l < internal/m16/hardware.go)" -lt 120 && go vet ./internal/m16/... && { out=$(go test -v -race -count=1 ./internal/m16/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
-timeout_sec: 420
+timeout_sec: 900
 calibration: false

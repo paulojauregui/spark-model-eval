@@ -541,6 +541,7 @@ func TestRunUsageBoundaries(t *testing.T) {
 		{"run", "--nope"},
 		{"run", "--manifest", "m.yaml", "extra"},
 		{"run", "--manifest", "m.yaml", "--spec-decode-tokens", "-1"},
+		{"run", "--manifest", "m.yaml", "--min-timeout-sec", "-1"},
 		{"run", "--manifest", "m.yaml", "--contention", "bogus"},
 		{"run", "--manifest", "m.yaml", "--skip-profile-switch", "--worker-python", ""},
 		{"run", "--manifest", "m.yaml", "--ssh-host", ""},
@@ -548,6 +549,10 @@ func TestRunUsageBoundaries(t *testing.T) {
 	} {
 		code, out, errOut := runCLI(context.Background(), args...)
 		requireExit(t, code, ExitUsage, out, errOut)
+	}
+
+	if !strings.Contains(usageText, "--min-timeout-sec") {
+		t.Fatalf("usageText missing --min-timeout-sec:\n%s", usageText)
 	}
 }
 
@@ -731,6 +736,7 @@ task_paths:
 		"--calibration-only",
 		"--reasoning-effort", "medium",
 		"--spec-decode-tokens", "8",
+		"--min-timeout-sec", "720",
 		"--contention", "isolated",
 		"--skip-profile-switch",
 		"--ssh-host", "",
@@ -789,6 +795,7 @@ task_paths:
 		"SPARK_UPSTREAM_URL=" + vllmSrv.URL + "/v1",
 		"\"reasoning_effort\":\"medium\"",
 		"\"spec_decode_tokens\":8",
+		"\"timeout_sec\":720",
 	} {
 		if !strings.Contains(captureText, want) {
 			t.Fatalf("worker capture missing %q\n%s", want, captureText)

@@ -22,7 +22,7 @@ const (
 	tier1TaskCount        = 12
 	tier1TargetCount      = 2
 	tier1CalibrationCount = 2
-	tier1TimeoutSec       = 300
+	tier1TimeoutSec       = 720
 	tier1SeedRepoPath     = "${SEED_REPO}"
 	tier1BaseCommit       = "HEAD"
 )

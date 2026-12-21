@@ -10,5 +10,5 @@ target_files:
 spec_markdown: "suites/v1/specs/T11.md"
 verification_command: >-
   out=$(PYTHONPATH=src python3 -m unittest discover -v -s tests -p "test_t11*.py" 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -Eq '^Ran [1-9][0-9]* tests? '
-timeout_sec: 300
+timeout_sec: 720
 calibration: false

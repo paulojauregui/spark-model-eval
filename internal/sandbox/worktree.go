@@ -161,10 +161,20 @@ func (m WorktreeManager) Prepare(ctx context.Context, repoDir, baseCommit, trial
 // bounded timeout (task.TimeoutSec seconds if greater than zero, else 60s), captures
 // combined output (OutputLog), ExitCode, and DurationSec, verifies modified/untracked git
 // paths stay within task.TargetFiles (when len(task.TargetFiles) > 0), and runs
-// AuditTargetFiles(worktreePath, task.Language, task.TargetFiles). Populates all
-// GateBreakdown fields and ViolationNotes. Returns parent ctx.Err() if caller context was
-// cancelled; returns nil error with VerificationPassed == false when the verification
-// command fails or hits task.TimeoutSec.
+// AuditTargetFiles(worktreePath, task.Language, auditTargets) over the target files that
+// survive the missing-file filter below. Populates all GateBreakdown fields and
+// ViolationNotes.
+//
+// Each entry of task.TargetFiles is resolved against filepath.Abs(worktreePath): entries
+// that are blank, absolute, or escape the worktree root are forwarded untouched so
+// AuditTargetFiles still reports ErrPathTraversal, and a valid in-worktree relative path
+// whose os.Stat fails with os.ErrNotExist is omitted from auditTargets and instead records
+// "missing target file: <rel>" in ViolationNotes while forcing DbCCompliant to false.
+// Returns parent ctx.Err() if caller context was cancelled; returns nil error with
+// VerificationPassed == false when the verification command fails or hits
+// task.TimeoutSec, and nil error with AllPassed() == false when a target file is missing.
+// Returns a wrapped ErrInvalidWorktreeDir when filepath.Abs(worktreePath) fails while
+// len(task.TargetFiles) > 0, and a wrapped audit error when AuditTargetFiles fails.
 func (m WorktreeManager) Evaluate(ctx context.Context, worktreePath string, task manifest.BenchmarkTask) (GateBreakdown, error) {
 	if ctx == nil {
 		return GateBreakdown{}, fmt.Errorf("%w: context must not be nil", ErrInvalidWorktreeConfig)
@@ -243,9 +253,42 @@ func (m WorktreeManager) Evaluate(ctx context.Context, worktreePath string, task
 		}
 	}
 
-	zeroEmojis, dbcOK, importsOK, auditNotes, auditErr := AuditTargetFiles(worktreePath, task.Language, task.TargetFiles)
+	var auditTargets []string
+	missingTarget := false
+	if len(task.TargetFiles) > 0 {
+		absRoot, absErr := filepath.Abs(worktreePath)
+		if absErr != nil {
+			return breakdown, fmt.Errorf("audit target files: %w: %s: %v", ErrInvalidWorktreeDir, worktreePath, absErr)
+		}
+
+		auditTargets = make([]string, 0, len(task.TargetFiles))
+		for _, rel := range task.TargetFiles {
+			if strings.TrimSpace(rel) == "" || filepath.IsAbs(rel) {
+				auditTargets = append(auditTargets, rel)
+				continue
+			}
+			fullPath := filepath.Join(absRoot, filepath.FromSlash(rel))
+			relToRoot, relErr := filepath.Rel(absRoot, fullPath)
+			if relErr != nil || relToRoot == ".." ||
+				strings.HasPrefix(relToRoot, ".."+string(filepath.Separator)) {
+				auditTargets = append(auditTargets, rel)
+				continue
+			}
+			if _, statErr := os.Stat(fullPath); errors.Is(statErr, os.ErrNotExist) {
+				breakdown.ViolationNotes = append(breakdown.ViolationNotes, "missing target file: "+rel)
+				missingTarget = true
+				continue
+			}
+			auditTargets = append(auditTargets, rel)
+		}
+	}
+
+	zeroEmojis, dbcOK, importsOK, auditNotes, auditErr := AuditTargetFiles(worktreePath, task.Language, auditTargets)
 	if auditErr != nil {
 		return breakdown, fmt.Errorf("audit target files: %w", auditErr)
+	}
+	if missingTarget {
+		dbcOK = false
 	}
 	breakdown.ZeroEmojis = zeroEmojis
 	breakdown.DbCCompliant = dbcOK

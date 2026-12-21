@@ -20,7 +20,7 @@ const (
 	tier3TaskDir, tier3SpecDir                   = "suites/v1/tasks", "suites/v1/specs"
 	tier3CalibrationFile, tier3FullMatrixFile    = "suites/v1/calibration.yaml", "suites/v1/full-matrix.yaml"
 	tier3TaskCount, tier3FullTaskCount           = 10, 30
-	tier3TargetCount, tier3TimeoutSec            = 1, 360
+	tier3TargetCount, tier3TimeoutSec            = 1, 720
 	tier3SeedRepoPath, tier3BaseCommit           = "${SEED_REPO}", "HEAD"
 	tier3CalibrationTotal, tier3MlflowExperiment = 6, "spark-coding-eval-v1"
 )

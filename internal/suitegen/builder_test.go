@@ -43,6 +43,7 @@ func canonicalManifest() []entry {
 	add := func(rel string, minLine int) { m = append(m, entry{rel: rel, minLine: minLine}) }
 
 	add("go.mod", 2)
+	add(".gitignore", 3)
 	add("src/benchpy/__init__.py", 1)
 
 	for i, base := range []string{"cipher", "ranker", "traceparent", "aligner", "promdelta", "pool"} {
@@ -354,5 +355,46 @@ func TestBuildSeedRepoConcurrent(t *testing.T) {
 		if shas[i] != shas[0] {
 			t.Fatalf("worker %d: SHA %q differs from worker 0 SHA %q", i, shas[i], shas[0])
 		}
+	}
+}
+
+// TestSeedRepoPythonBytecodeIgnoredByGitStatus proves the seed repository ships
+// a .gitignore that keeps Python bytecode and tooling caches untracked.
+//
+// Pre-conditions: BuildSeedRepo and python3 are available; repo is a fresh
+// temporary path.
+// Post-conditions: .gitignore lists every required cache pattern,
+// tests/test_m17.py exits 0 under PYTHONPATH=src, and
+// `git status --porcelain=v1 -uall` reports no changes after the run.
+func TestSeedRepoPythonBytecodeIgnoredByGitStatus(t *testing.T) {
+	t.Parallel()
+
+	repo := filepath.Join(t.TempDir(), "py-gitignore-seed")
+	buildSeed(t, context.Background(), repo)
+
+	gitignore := readSeedFile(t, repo, ".gitignore")
+	for _, want := range []string{
+		"__pycache__/",
+		"*.py[cod]",
+		".pytest_cache/",
+		".mypy_cache/",
+		".ruff_cache/",
+		"*.test",
+		"*.out",
+	} {
+		if !strings.Contains(gitignore, want) {
+			t.Errorf(".gitignore missing %q", want)
+		}
+	}
+
+	mustExit(t, repo, []string{pythonPathEnv}, 0, true,
+		"python3", "-m", "unittest", "-v", "tests/test_m17.py")
+
+	out, err := run(repo, nil, 0, "git", "status", "--porcelain=v1", "-uall")
+	if err != nil {
+		t.Fatalf("git status --porcelain=v1 -uall: %v\n%s", err, out)
+	}
+	if out != "" {
+		t.Fatalf("git status not clean after python bytecode run:\n%s", out)
 	}
 }

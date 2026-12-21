@@ -12,5 +12,5 @@ target_files:
 spec_markdown: "suites/v1/specs/T15.md"
 verification_command: >-
   test -s internal/m15/mlflow.go && test -s internal/m15/langfuse.go && test -s internal/m15/links.go && test -s internal/m15/telemetry.go && test "$(wc -l < internal/m15/telemetry.go)" -lt 120 && go vet ./internal/m15/... && { out=$(go test -v -race -count=1 ./internal/m15/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
-timeout_sec: 420
+timeout_sec: 900
 calibration: false

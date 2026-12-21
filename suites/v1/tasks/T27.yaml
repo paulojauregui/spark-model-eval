@@ -9,5 +9,5 @@ target_files:
 spec_markdown: "suites/v1/specs/T27.md"
 verification_command: >-
   out=$(PYTHONPATH=src python3 -m unittest -v tests/test_b27.py 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -Eq '^Ran [1-9][0-9]* tests? '
-timeout_sec: 360
+timeout_sec: 720
 calibration: false

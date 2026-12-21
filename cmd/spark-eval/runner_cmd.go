@@ -248,12 +248,12 @@ func runInitSuite(ctx context.Context, args []string, stdout, stderr io.Writer) 
 // non-nil writers; ctx bounds the whole evaluation.
 //
 // Post-conditions: Returns ExitUsage when flags are unknown, missing or
-// semantically invalid (negative token override, unknown contention regime,
-// blank worker interpreter, or blank SSH host or vLLM URL while profile
-// switching is enabled). Otherwise wires the bridge driver, probes, controller
-// and optional trackers into a runner.RunConfig and delegates to
-// runner.Execute, returning ExitOK with an emoji-free summary on success and
-// ExitError with a diagnostic on failure.
+// semantically invalid (negative token override, negative minimum timeout,
+// unknown contention regime, blank worker interpreter, or blank SSH host or
+// vLLM URL while profile switching is enabled). Otherwise wires the bridge
+// driver, probes, controller and optional trackers into a runner.RunConfig
+// and delegates to runner.Execute, returning ExitOK with an emoji-free
+// summary on success and ExitError with a diagnostic on failure.
 func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := newFlagSet("run", stderr)
 	manifestPath := fs.String("manifest", "", "path to the experiment manifest YAML (required)")
@@ -264,6 +264,7 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	calibrationOnly := fs.Bool("calibration-only", false, "run only tasks flagged for calibration")
 	reasoningEffort := fs.String("reasoning-effort", "", "override reasoning effort for every profile")
 	specDecodeTokens := fs.Int("spec-decode-tokens", 0, "override speculative decoding token budget for every profile")
+	minTimeoutSec := fs.Int("min-timeout-sec", 0, "minimum per-task timeout in seconds, 0 leaves task timeouts unchanged")
 	contention := fs.String("contention", report.ContentionIsolated, "contention regime: isolated or co_resident")
 	skipProfileSwitch := fs.Bool("skip-profile-switch", false, "leave the served profile untouched and skip systemd and compose control")
 	sshHost := fs.String("ssh-host", defaultSSHHost, "SSH destination of the DGX Spark host controlling vLLM")
@@ -287,6 +288,10 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	if *specDecodeTokens < 0 {
 		usageErrf(stderr, "run", "--spec-decode-tokens must be >= 0, got %d", *specDecodeTokens)
+		return ExitUsage
+	}
+	if *minTimeoutSec < 0 {
+		usageErrf(stderr, "run", "--min-timeout-sec must be >= 0, got %d", *minTimeoutSec)
 		return ExitUsage
 	}
 	regime := strings.TrimSpace(*contention)
@@ -339,6 +344,7 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		CalibrationOnly:          *calibrationOnly,
 		OverrideReasoningEffort:  strings.TrimSpace(*reasoningEffort),
 		OverrideSpecDecodeTokens: *specDecodeTokens,
+		MinTimeoutSec:            *minTimeoutSec,
 		ContentionRegime:         regime,
 		SkipProfileSwitch:        *skipProfileSwitch,
 		Driver:                   driver,

@@ -207,8 +207,8 @@ func TestTier2ManifestsAndSpecs(t *testing.T) {
 			if strings.TrimSpace(task.Title) == "" {
 				t.Fatalf("title for %s is blank", exp.id)
 			}
-			if task.TimeoutSec != 420 {
-				t.Fatalf("timeout_sec for %s = %d, want 420", exp.id, task.TimeoutSec)
+			if task.TimeoutSec != 900 {
+				t.Fatalf("timeout_sec for %s = %d, want 900", exp.id, task.TimeoutSec)
 			}
 			if task.Calibration != exp.calibration {
 				t.Fatalf("calibration for %s = %v, want %v", exp.id, task.Calibration, exp.calibration)

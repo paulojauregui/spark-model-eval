@@ -114,6 +114,7 @@ type trialContext struct {
 //     report.ContentionCoResident.
 //   - OverrideReasoningEffort is "" or a supported reasoning effort level.
 //   - OverrideSpecDecodeTokens is >= 0; 0 means "do not override".
+//   - MinTimeoutSec is >= 0; 0 means "do not raise task timeouts".
 //   - Driver is non-nil.
 //   - Controller, MLflow, and Langfuse may be nil, disabling those subsystems.
 //   - HardwareProbe and MetricsProbe may be nil, disabling those samples.
@@ -133,6 +134,7 @@ type RunConfig struct {
 	CalibrationOnly          bool
 	OverrideReasoningEffort  string
 	OverrideSpecDecodeTokens int
+	MinTimeoutSec            int
 	ContentionRegime         string
 	SkipProfileSwitch        bool
 	MetricsURL               string
@@ -162,6 +164,8 @@ type RunConfig struct {
 //     keeping only Calibration==true tasks when CalibrationOnly is set,
 //     substituting ${SEED_REPO} with SeedRepoDir, and materializing the seed
 //     fixture repo via suitegen.BuildSeedRepo when SeedRepoDir is absent.
+//     task.TimeoutSec is raised to cfg.MinTimeoutSec whenever
+//     cfg.MinTimeoutSec > 0 && task.TimeoutSec < cfg.MinTimeoutSec.
 //   - Returns ErrNoActiveProfiles or ErrNoActiveTasks when those filtered
 //     sets are empty; returns ErrCheckpointLoad wrapped when the existing
 //     checkpoint is unreadable.
@@ -198,6 +202,8 @@ func Execute(ctx context.Context, cfg RunConfig) (records []report.TrialRecord, 
 		return nil, fmt.Errorf("%w: WorktreeRoot must not be blank", ErrInvalidRunConfig)
 	case cfg.OverrideSpecDecodeTokens < 0:
 		return nil, fmt.Errorf("%w: OverrideSpecDecodeTokens must be >= 0", ErrInvalidRunConfig)
+	case cfg.MinTimeoutSec < 0:
+		return nil, fmt.Errorf("%w: MinTimeoutSec must be >= 0", ErrInvalidRunConfig)
 	}
 	regime := strings.TrimSpace(cfg.ContentionRegime)
 	if regime == "" {
@@ -319,7 +325,9 @@ func loadActiveProfiles(repoRoot string, paths []string, cfg RunConfig) ([]manif
 // readable BenchmarkTask document; cfg overrides are already validated.
 //
 // Post-conditions: returns the tasks in paths order with RepoPath and
-// SpecMarkdown absolutized and ${SEED_REPO} expanded, plus needsSeed reporting
+// SpecMarkdown absolutized and ${SEED_REPO} expanded, and with task.TimeoutSec
+// raised to cfg.MinTimeoutSec whenever cfg.MinTimeoutSec > 0 &&
+// task.TimeoutSec < cfg.MinTimeoutSec, plus needsSeed reporting
 // whether any task depended on SeedRepoDir; returns ErrNoActiveTasks wrapped when
 // nothing survives, ErrInvalidRunConfig when a seeded task lacks SeedRepoDir, or
 // the loader error.
@@ -347,6 +355,9 @@ func loadActiveTasks(repoRoot string, paths []string, cfg RunConfig) ([]manifest
 			if cand := filepath.Join(repoRoot, task.SpecMarkdown); fileExists(cand) {
 				task.SpecMarkdown = cand
 			}
+		}
+		if cfg.MinTimeoutSec > 0 && task.TimeoutSec < cfg.MinTimeoutSec {
+			task.TimeoutSec = cfg.MinTimeoutSec
 		}
 		tasks = append(tasks, task)
 	}

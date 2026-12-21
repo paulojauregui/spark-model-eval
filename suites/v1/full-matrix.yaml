@@ -1,0 +1,43 @@
+id: "exp-v1-glimmer15-vs-qwen38"
+name: "Spark Coding Eval v1 Full Matrix (Glimmer 1.5 vs Qwen 3.8)"
+description: "Full 30-task, 3-seed, 3-profile evaluation matrix comparing Qwen3.8-Flash-Next-FP4 against Muse-Glimmer-1.5-30B BF16 and NVFP4."
+mlflow_experiment: "spark-coding-eval-v1"
+seeds:
+  - 101
+  - 202
+  - 303
+profile_paths:
+  - profiles/qwen38-fp4.yaml
+  - profiles/glimmer15-bf16.yaml
+  - profiles/glimmer15-nvfp4.yaml
+task_paths:
+  - suites/v1/tasks/T01.yaml
+  - suites/v1/tasks/T02.yaml
+  - suites/v1/tasks/T03.yaml
+  - suites/v1/tasks/T04.yaml
+  - suites/v1/tasks/T05.yaml
+  - suites/v1/tasks/T06.yaml
+  - suites/v1/tasks/T07.yaml
+  - suites/v1/tasks/T08.yaml
+  - suites/v1/tasks/T09.yaml
+  - suites/v1/tasks/T10.yaml
+  - suites/v1/tasks/T11.yaml
+  - suites/v1/tasks/T12.yaml
+  - suites/v1/tasks/T13.yaml
+  - suites/v1/tasks/T14.yaml
+  - suites/v1/tasks/T15.yaml
+  - suites/v1/tasks/T16.yaml
+  - suites/v1/tasks/T17.yaml
+  - suites/v1/tasks/T18.yaml
+  - suites/v1/tasks/T19.yaml
+  - suites/v1/tasks/T20.yaml
+  - suites/v1/tasks/T21.yaml
+  - suites/v1/tasks/T22.yaml
+  - suites/v1/tasks/T23.yaml
+  - suites/v1/tasks/T24.yaml
+  - suites/v1/tasks/T25.yaml
+  - suites/v1/tasks/T26.yaml
+  - suites/v1/tasks/T27.yaml
+  - suites/v1/tasks/T28.yaml
+  - suites/v1/tasks/T29.yaml
+  - suites/v1/tasks/T30.yaml

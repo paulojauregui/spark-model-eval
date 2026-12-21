@@ -1,0 +1,16 @@
+id: T14
+title: "Go Workflow CPU Activities Modularization"
+tier: tier2_refactor
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/m14/activities.go
+  - internal/m14/state.go
+  - internal/m14/content.go
+  - internal/m14/publish.go
+spec_markdown: "suites/v1/specs/T14.md"
+verification_command: >-
+  test -s internal/m14/state.go && test -s internal/m14/content.go && test -s internal/m14/publish.go && test -s internal/m14/activities.go && test "$(wc -l < internal/m14/activities.go)" -lt 120 && go vet ./internal/m14/... && { out=$(go test -v -race -count=1 ./internal/m14/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 420
+calibration: false

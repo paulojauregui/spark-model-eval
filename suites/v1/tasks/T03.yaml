@@ -1,0 +1,14 @@
+id: T03
+title: "Go W3C Traceparent Header Parser and Formatter"
+tier: tier1_synthesis
+language: go
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - internal/t03/traceparent.go
+  - internal/t03/traceparent_test.go
+spec_markdown: "suites/v1/specs/T03.md"
+verification_command: >-
+  go vet ./internal/t03/... && { out=$(go test -v -race -count=1 ./internal/t03/... 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -q '^--- PASS:'; }
+timeout_sec: 300
+calibration: false

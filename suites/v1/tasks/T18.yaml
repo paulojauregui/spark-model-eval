@@ -1,0 +1,16 @@
+id: T18
+title: "Python Vertical Video Composition Monolith Modularization"
+tier: tier2_refactor
+language: python
+repo_path: "${SEED_REPO}"
+base_commit: "HEAD"
+target_files:
+  - src/benchpy/m18/video_monolith.py
+  - src/benchpy/m18/errors.py
+  - src/benchpy/m18/models.py
+  - src/benchpy/m18/media.py
+spec_markdown: "suites/v1/specs/T18.md"
+verification_command: >-
+  test -s src/benchpy/m18/errors.py && test -s src/benchpy/m18/models.py && test -s src/benchpy/m18/media.py && test -s src/benchpy/m18/video_monolith.py && test "$(wc -l < src/benchpy/m18/video_monolith.py)" -lt 120 && { out=$(PYTHONPATH=src python3 -m unittest -v tests/test_m18.py 2>&1); rc=$?; printf '%s\n' "$out"; test "$rc" -eq 0 && printf '%s\n' "$out" | grep -Eq '^Ran [1-9][0-9]* tests? '; }
+timeout_sec: 420
+calibration: false

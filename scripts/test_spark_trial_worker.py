@@ -17,7 +17,7 @@ import tempfile
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, cast
 
 import aiohttp
 import pytest
@@ -571,3 +571,123 @@ def test_main_cli_subprocess_emits_single_clean_json_object() -> None:
     assert parsed["status"] == "ok" and parsed["failure_code"] == "NONE"
     assert parsed["turns"] == 1 and parsed["total_output_tokens"] == 30
     assert parsed["reasoning_tokens"] + parsed["output_code_tokens"] == 30
+
+
+def test_default_max_output_tokens_matches_production_bridge() -> None:
+    """Pin the worker default to the production bridge budget.
+
+    Pre-conditions: ``worker.DEFAULT_MAX_OUTPUT_TOKENS`` is the module-level fallback used when no
+    override is configured.
+    Post-conditions: Asserts the constant equals the agreed production value of 28000 tokens.
+    """
+    assert worker.DEFAULT_MAX_OUTPUT_TOKENS == 28000
+
+
+def test_resolve_max_output_tokens_defaults_and_valid_overrides() -> None:
+    """Accept absent, blank and in-range override values.
+
+    Pre-conditions: ``worker.resolve_max_output_tokens`` accepts ``None``, blank or whitespace-only
+    strings and decimal strings at or above the minimum budget.
+    Post-conditions: Asserts the defaults resolve to 28000 and valid overrides return their parsed
+    integer value, including surrounding whitespace tolerance.
+    """
+    assert worker.resolve_max_output_tokens(None) == 28000
+    assert worker.resolve_max_output_tokens("") == 28000
+    assert worker.resolve_max_output_tokens("   ") == 28000
+    assert worker.resolve_max_output_tokens("1000") == 1000
+    assert worker.resolve_max_output_tokens(" 32768 ") == 32768
+    assert worker.resolve_max_output_tokens("32768") == 32768
+
+
+def test_resolve_max_output_tokens_rejects_invalid_and_below_minimum() -> None:
+    """Reject non-integer, boolean and under-minimum overrides.
+
+    Pre-conditions: ``worker.resolve_max_output_tokens`` validates before use and never silently
+    coerces garbage input.
+    Post-conditions: Asserts a ``ValueError`` for every malformed, boolean or sub-minimum value so
+    misconfiguration fails fast instead of silently throttling the trial budget.
+    """
+    for raw in ("999", "0", "-10", "not-an-int", "true", "false", "12.5"):
+        with pytest.raises(ValueError):
+            worker.resolve_max_output_tokens(raw)
+    for raw_bool in (True, False):
+        with pytest.raises(ValueError):
+            worker.resolve_max_output_tokens(cast(Any, raw_bool))
+
+
+def test_execute_trial_wires_resolved_max_output_tokens_into_budget_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Thread the resolved override from the environment into the agent budget config.
+
+    Pre-conditions: ``worker.execute_trial`` reads ``SPARK_TRIAL_MAX_OUTPUT_TOKENS`` and injects the
+    resolved value into ``LocalOpenAIAgentConfig``'s ``budget_config``. ``Agent`` is replaced by a
+    stub that streams a single chunk and never touches the network.
+    Post-conditions: Asserts both runs report ``ok``/``NONE`` and that the two captured budget
+    configs carry 28000 (default) and 32768 (override) respectively.
+    """
+    captured_budgets: list[Any] = []
+
+    class _FakeConfig:
+        def __init__(self, **kwargs: Any) -> None:
+            captured_budgets.append(kwargs["budget_config"])
+
+        def lightweight(self) -> _FakeConfig:
+            return self
+
+    class _FakeAgent:
+        def __init__(self, config: Any) -> None:
+            self._config = config
+
+        async def __aenter__(self) -> _FakeAgent:
+            return self
+
+        async def __aexit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+            return None
+
+        async def chat(self, prompt: str) -> AsyncIterator[str]:
+            _ = prompt
+
+            async def _stream() -> AsyncIterator[str]:
+                yield "ok"
+
+            return _stream()
+
+    monkeypatch.setattr(worker, "LocalOpenAIAgentConfig", _FakeConfig)
+    monkeypatch.setattr(worker, "Agent", _FakeAgent)
+
+    async def run_once(env_value: str | None) -> worker.TrialExecution:
+        if env_value is None:
+            monkeypatch.delenv("SPARK_TRIAL_MAX_OUTPUT_TOKENS", raising=False)
+        else:
+            monkeypatch.setenv("SPARK_TRIAL_MAX_OUTPUT_TOKENS", env_value)
+        with tempfile.TemporaryDirectory() as tmp:
+            request = worker.TrialRequest(
+                trial_id="T-BUDGET",
+                trace_id=TRACE_ID,
+                span_id=SPAN_ID,
+                seed=7,
+                worktree_path=tmp,
+                profile=_profile(),
+                task=worker.BenchmarkTask(
+                    id="B01",
+                    target_files=("scripts/demo.py",),
+                    spec_markdown="Inline spec.",
+                    verification_command="",
+                    timeout_sec=30,
+                ),
+            )
+            return await worker.execute_trial(
+                request,
+                upstream_url="http://127.0.0.1:9/v1",
+                env_traceparent=None,
+                mock_openai_only=False,
+            )
+
+    default_exec = asyncio.run(run_once(None))
+    override_exec = asyncio.run(run_once("32768"))
+    assert default_exec.status == "ok" and default_exec.failure_code == "NONE"
+    assert override_exec.status == "ok" and override_exec.failure_code == "NONE"
+    assert len(captured_budgets) == 2
+    assert captured_budgets[0].max_output_tokens == 28000
+    assert captured_budgets[1].max_output_tokens == 32768

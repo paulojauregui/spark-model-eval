@@ -37,7 +37,7 @@ DEFAULT_UPSTREAM_URL: str = "http://happy.tail749110.ts.net:8000/v1"
 DEFAULT_TIMEOUT_SEC: int = 600
 DEFAULT_MAX_MODEL_CALLS: int = 25
 DEFAULT_MAX_TOOL_CALLS: int = 60
-DEFAULT_MAX_OUTPUT_TOKENS: int = 16384
+DEFAULT_MAX_OUTPUT_TOKENS: int = 28000
 
 _HEX_LOWER: frozenset[str] = frozenset("0123456789abcdef")
 
@@ -292,6 +292,30 @@ def parse_trial_request(raw_json: str) -> TrialRequest:
         profile=profile,
         task=task,
     )
+
+
+def resolve_max_output_tokens(raw: str | None) -> int:
+    """Resolve the cumulative output token budget from an optional override string.
+
+    Pre-conditions: ``raw`` is ``None`` or a string (such as the value of ``SPARK_TRIAL_MAX_OUTPUT_TOKENS``).
+    Post-conditions: Returns ``DEFAULT_MAX_OUTPUT_TOKENS`` (``28000``) when ``raw`` is ``None`` or
+    whitespace-only; otherwise parses ``raw.strip()`` as a base-10 integer and returns it when ``>= 1000``.
+    Raises ``ValueError`` for non-integers, booleans, or values ``< 1000``.
+    """
+    if raw is None:
+        return DEFAULT_MAX_OUTPUT_TOKENS
+    if isinstance(raw, bool) or not isinstance(raw, str):
+        raise ValueError("SPARK_TRIAL_MAX_OUTPUT_TOKENS must be a base-10 integer string >= 1000.")
+    cleaned = raw.strip()
+    if not cleaned:
+        return DEFAULT_MAX_OUTPUT_TOKENS
+    try:
+        value = int(cleaned, 10)
+    except ValueError as exc:
+        raise ValueError(f"Invalid SPARK_TRIAL_MAX_OUTPUT_TOKENS value: {raw!r}") from exc
+    if value < 1000:
+        raise ValueError(f"SPARK_TRIAL_MAX_OUTPUT_TOKENS must be >= 1000, got {value}.")
+    return value
 
 
 def resolve_traceparent(trace_id: str, span_id: str, env_traceparent: str | None = None) -> str:
@@ -679,7 +703,9 @@ async def execute_trial(
                         budget_config=BudgetConfig(
                             max_model_calls=DEFAULT_MAX_MODEL_CALLS,
                             max_tool_calls=DEFAULT_MAX_TOOL_CALLS,
-                            max_output_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
+                            max_output_tokens=resolve_max_output_tokens(
+                                os.environ.get("SPARK_TRIAL_MAX_OUTPUT_TOKENS")
+                            ),
                         ),
                     ).lightweight()
                     collected: list[str] = []

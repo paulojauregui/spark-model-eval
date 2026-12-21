@@ -4,10 +4,19 @@ package suitegen
 //
 // Pre-conditions: none; the function is pure and allocates a fresh map per call.
 // Post-conditions: the returned map is keyed by repository-relative path and
-// holds the package init, the twelve Tier-1 stub/test files for t07..t12, and
-// everything contributed by the Tier-2 and Tier-3 hooks.
+// holds the root .gitignore, the package init, the twelve Tier-1 stub/test
+// files for t07..t12, and everything contributed by the Tier-2 and Tier-3
+// hooks.
 func pyFixtures() map[string]string {
 	m := map[string]string{
+		".gitignore": `__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.test
+*.out
+`,
 		"src/benchpy/__init__.py": `"""Package surface for the benchpy benchmark toolkit.
 
 Pre-conditions:

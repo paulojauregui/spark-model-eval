@@ -481,3 +481,79 @@ func TestWorktreeManagerEvaluate(t *testing.T) {
 		}
 	})
 }
+
+// TestWorktreeEvaluateMissingTargetFileRecordsViolation pins the contract that a
+// target file absent from the worktree is reported as a violation note rather than
+// aborting the evaluation.
+// Pre-conditions: git and a shell are available; this file's helpers are functional.
+// Post-conditions: the test fails fatally on any gate flag, note, or error deviation.
+func TestWorktreeEvaluateMissingTargetFileRecordsViolation(t *testing.T) {
+	prepare := func(t *testing.T) (WorktreeManager, string) {
+		t.Helper()
+		repoDir, sha := initTestRepo(t, mainFiles)
+		m := WorktreeManager{RootDir: t.TempDir()}
+		path, cleanup, err := m.Prepare(context.Background(), repoDir, sha, "trial-01")
+		if err != nil {
+			t.Fatalf("Prepare: %v", err)
+		}
+		t.Cleanup(func() { _ = cleanup() })
+		return m, path
+	}
+
+	t.Run("missing target alongside clean target records note without error", func(t *testing.T) {
+		m, path := prepare(t)
+		got, err := m.Evaluate(context.Background(), path, newTask("echo ok", "go", []string{"main.go", "split_missing.go"}))
+		if err != nil {
+			t.Fatalf("Evaluate err = %v, want nil", err)
+		}
+		if !got.VerificationPassed || !got.ZeroEmojis || !got.AbsoluteImportsClean || !got.TargetScopeClean {
+			t.Fatalf("gates = (verify %v, emoji %v, imports %v, scope %v), want all true (notes: %v)",
+				got.VerificationPassed, got.ZeroEmojis, got.AbsoluteImportsClean, got.TargetScopeClean, got.ViolationNotes)
+		}
+		if got.DbCCompliant || got.AllPassed() {
+			t.Fatalf("DbCCompliant/AllPassed = (%v,%v), want (false,false)", got.DbCCompliant, got.AllPassed())
+		}
+		if !hasNote(got.ViolationNotes, "missing target file: split_missing.go") {
+			t.Fatalf("ViolationNotes = %v, want note %q", got.ViolationNotes, "missing target file: split_missing.go")
+		}
+	})
+
+	t.Run("missing target still audits existing target", func(t *testing.T) {
+		m, path := prepare(t)
+		writeFile(t, path, "bad.py", pyBad)
+		got, err := m.Evaluate(context.Background(), path, newTask("echo ok", "python", []string{"bad.py", "missing.py"}))
+		if err != nil {
+			t.Fatalf("Evaluate err = %v, want nil", err)
+		}
+		if got.ZeroEmojis || got.DbCCompliant || got.AbsoluteImportsClean || got.AllPassed() {
+			t.Fatalf("audit gates = (emoji %v, dbc %v, imports %v, all %v), want all false",
+				got.ZeroEmojis, got.DbCCompliant, got.AbsoluteImportsClean, got.AllPassed())
+		}
+		if !hasNote(got.ViolationNotes, "missing target file: missing.py") {
+			t.Fatalf("ViolationNotes = %v, want note %q", got.ViolationNotes, "missing target file: missing.py")
+		}
+		if !hasNote(got.ViolationNotes, "bad.py") {
+			t.Fatalf("ViolationNotes = %v, want an audit note mentioning bad.py", got.ViolationNotes)
+		}
+	})
+
+	t.Run("invalid target paths still error", func(t *testing.T) {
+		m, path := prepare(t)
+		cases := []struct {
+			name    string
+			targets []string
+		}{
+			{"blank", []string{""}},
+			{"absolute", []string{"/etc/passwd"}},
+			{"parent escape", []string{"../escape.go"}},
+			{"mixed missing and escape", []string{"missing.go", "../escape.go"}},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				if _, err := m.Evaluate(context.Background(), path, newTask("echo ok", "go", tc.targets)); !errors.Is(err, ErrPathTraversal) {
+					t.Fatalf("targets %v err = %v, want ErrPathTraversal", tc.targets, err)
+				}
+			})
+		}
+	})
+}

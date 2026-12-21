@@ -4,7 +4,7 @@
 // process, so the behaviour is fully exercisable from tests without spawning a
 // subprocess.
 //
-// Subcommands: version, validate, baseline-mine, report. Human-readable,
+// Subcommands: version, validate, baseline-mine, report, init-suite, run. Human-readable,
 // emoji-free prose is written to stdout and diagnostics (usage errors, parse
 // errors, validation and API failures) are written to stderr.
 package main
@@ -55,6 +55,8 @@ subcommands:
   validate      --profiles-dir <dir>
   baseline-mine --langfuse-url <url> --model <id> [--limit-pages N] [--mlflow-url <url>] [--mlflow-experiment <name>]
   report        --input <trials.json> --out <report.md> [--experiment-name <name>] [--control-profile <id>] [--ref-profile <id>] [--candidate-profile <id>]
+  init-suite    --dir <path>
+  run           --manifest <path> [--repo-root .] [--seed-repo <dir>] [--worktree-root <dir>] [--profile <id>] [--calibration-only] [--reasoning-effort <effort>] [--spec-decode-tokens <int>] [--contention <isolated|co_resident>] [--skip-profile-switch] [--ssh-host <host>] [--vllm-url <url>] [--worker-python <path>] [--worker-script <path>] [--trials-out <path>] [--report-out <path>] [--mlflow-url <url>] [--langfuse-url <url>]
 `
 	baselineDefaultLimitPages = 10
 )
@@ -120,7 +122,7 @@ func flushTable(tw *tabwriter.Writer, stderr io.Writer, cmd string) int {
 
 // Run executes the spark-eval CLI with the provided context, argument slice
 // (excluding argv[0]), and output streams, returning a POSIX exit code.
-// Supported subcommands: version, validate, baseline-mine and report.
+// Supported subcommands: version, validate, baseline-mine, report, init-suite and run.
 //
 // Pre-conditions: ctx should be non-nil (a nil ctx is rejected with ExitError and
 // a stderr diagnostic); args contains the CLI arguments after argv[0] and is
@@ -155,6 +157,10 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runBaselineMine(ctx, args[1:], stdout, stderr)
 	case "report":
 		return runReport(args[1:], stdout, stderr)
+	case "init-suite":
+		return runInitSuite(ctx, args[1:], stdout, stderr)
+	case "run":
+		return runEval(ctx, args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "spark-eval: unknown subcommand %q\n%s", args[0], usageText)
 		return ExitUsage

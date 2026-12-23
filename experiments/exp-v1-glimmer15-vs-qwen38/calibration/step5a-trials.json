@@ -1,0 +1,929 @@
+[
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T01-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T01",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "49f51d3601bc28f9ac67202ed51f8f33",
+    "mlflow_run_id": "8c8bfb6b28e34fa5ae045345dab0849b",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "- **Modified:** [internal/t01/cipher.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T01-s101-isolated/internal/t01/cipher.go) (204 lines), [internal/t01/cipher_test.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T01-s101-isolated/internal/t01/cipher_test.go) (388 lines)\n- **Implementation:** AES-256-GCM (`nonce || ciphertext || tag`), eager AEAD construction, defensive key copy, `crypto/rand` nonce per `Seal`, nil-`dst` `Open`, sentinel errors (`ErrInvalidKey`, `ErrInvalidCiphertext`, `ErrAuthFailed`) with Design-by-Contract doc comments on all exported symbols.\n- **Tests:** round-trip table (empty/nil/17/64/4096), bad key lengths, defensive copy, 100 nonce uniqueness, exhaustive bit-flip tampering (nonce/body/tag), AAD/wrong-key/nonce-swap, structural rejection, nil receivers, non-mutation, 32-goroutine race test.\n- **Verification:** `go vet` clean, `go test -v -race -count=1 ./internal/t01/...` passes (all `--- PASS:`), `gofmt -l` empty.",
+      "wall_clock_sec": 161.305377716,
+      "input_tokens": 167872,
+      "reasoning_tokens": 1856,
+      "output_code_tokens": 8335,
+      "total_output_tokens": 10191,
+      "reasoning_overhead_ratio": 0.18212147973702286,
+      "turns": 9
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.342440967,
+      "output_log": "=== RUN   TestSealOpenRoundTrip\n=== RUN   TestSealOpenRoundTrip/nonempty_with_aad\n=== RUN   TestSealOpenRoundTrip/nonempty_nil_aad\n=== RUN   TestSealOpenRoundTrip/nonempty_empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_with_aad\n=== RUN   TestSealOpenRoundTrip/empty_with_empty_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_nil_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_with_aad\n=== RUN   TestSealOpenRoundTrip/block_boundary_17\n=== RUN   TestSealOpenRoundTrip/block_boundary_64\n=== RUN   TestSealOpenRoundTrip/large_4096\n=== RUN   TestSealOpenRoundTrip/single_byte\n--- PASS: TestSealOpenRoundTrip (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nonempty_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nonempty_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nonempty_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_with_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/block_boundary_17 (0.00s)\n    --- PASS: TestSealOpenRoundTrip/block_boundary_64 (0.00s)\n    --- PASS: TestSealOpenRoundTrip/large_4096 (0.00s)\n    --- PASS: TestSealOpenRoundTrip/single_byte (0.00s)\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths\n--- PASS: TestNewTokenCipherRejectsBadKeyLengths (0.00s)\n=== RUN   TestNewTokenCipherCopiesKey\n--- PASS: TestNewTokenCipherCopiesKey (0.00s)\n=== RUN   TestSealProducesUniqueNonces\n--- PASS: TestSealProducesUniqueNonces (0.00s)\n=== RUN   TestOpenRejectsTampering\n--- PASS: TestOpenRejectsTampering (0.00s)\n=== RUN   TestOpenRejectsInvalidCiphertext\n--- PASS: TestOpenRejectsInvalidCiphertext (0.00s)\n=== RUN   TestNilReceiver\n--- PASS: TestNilReceiver (0.00s)\n=== RUN   TestSealDoesNotMutateInputs\n--- PASS: TestSealDoesNotMutateInputs (0.00s)\n=== RUN   TestOpenDoesNotMutateInputs\n--- PASS: TestOpenDoesNotMutateInputs (0.00s)\n=== RUN   TestConcurrentSealOpen\n--- PASS: TestConcurrentSealOpen (0.00s)\nPASS\nok  \texample.com/benchseed/internal/t01\t1.014s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 1598,
+      "DraftTokens": 23970,
+      "AcceptedTokens": 8596,
+      "AcceptanceRate": 0.35861493533583644,
+      "MeanTokensPerStep": 6.379224030037547,
+      "EarlyPosShare0To7": 0.7228943694741741,
+      "MeanTTFTMs": 1098.1969833374023,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T07-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T07",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "e78bf77d69a5236409866492de504391",
+    "mlflow_run_id": "7848051770434945a08bf2c26b66df4c",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "Execution completed with empty response.",
+      "wall_clock_sec": 394.822100538,
+      "input_tokens": 44987,
+      "reasoning_tokens": 10614,
+      "output_code_tokens": 6914,
+      "total_output_tokens": 17528,
+      "reasoning_overhead_ratio": 0.6055454130534003,
+      "turns": 5
+    },
+    "gate": {
+      "verification_passed": false,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 1,
+      "duration_sec": 0.05762418,
+      "violation_notes": [
+        "verification command failed with exit code 1"
+      ],
+      "output_log": "test_t07 (unittest.loader._FailedTest.test_t07) ... ERROR\n\n======================================================================\nERROR: test_t07 (unittest.loader._FailedTest.test_t07)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_t07\nTraceback (most recent call last):\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 426, in _find_test_path\n    module = self._get_module_from_name(name)\n  File \"/usr/lib/python3.14/unittest/loader.py\", line 367, in _get_module_from_name\n    __import__(name)\n    ~~~~~~~~~~^^^^^^\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T07-s101-isolated/tests/test_t07.py\", line 16, in \u003cmodule\u003e\n    from benchpy.t07_normalizer import normalize_wer_tokens\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T07-s101-isolated/src/benchpy/t07_normalizer.py\", line 105\n    for char: str in text:\n            ^\nSyntaxError: invalid syntax\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 4253,
+      "DraftTokens": 63795,
+      "AcceptedTokens": 13278,
+      "AcceptanceRate": 0.20813543381142724,
+      "MeanTokensPerStep": 4.122031507171409,
+      "EarlyPosShare0To7": 0.8187980117487573,
+      "MeanTTFTMs": 1106.1745643615723,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T13-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T13",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "7f63ef9247ff6026f3374db1b58077ae",
+    "mlflow_run_id": "60b02535dfea40b496f08e89ff7162c7",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\nDecomposed the 462-line `internal/m13/store.go` monolith into four files, preserving behavior verbatim from the original source (including `ListRuns` unlocking before sort, and zero-limit-as-unlimited semantics in `CheckQuota`/`QuotaSummary`):\n\n| File | Lines | Contents |\n|---|---|---|\n| [store.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T13-s101-isolated/internal/m13/store.go) | 32 | Package doc, `Store` aggregate, `NewStore` |\n| [types.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T13-s101-isolated/internal/m13/types.go) | 200 | Sentinels, `maxRunIDLen`, `RunStatus` state machine, records/filters, pure `ValidateRun`/`ValidateQuota` |\n| [runs.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T13-s101-isolated/internal/m13/runs.go) | 133 | `CreateRun`, `GetRun`, `TransitionRun`, `ListRuns`, `DeleteRun` |\n| [quota.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T13-s101-isolated/internal/m13/quota.go) | 115 | `SetQuota`, `GetQuota`, `CheckQuota`, `QuotaSummary`, `usageLocked` |\n\nAll exported symbols carry doc comments starting with the symbol name and containing `Pre-conditions:` / `Post-conditions:` clauses. Test file untouched.\n\n## Verification\n\nExact verification command passed (`EXIT:0`):\n\n```\n=== RUN   TestRunLifecycle\n--- PASS: TestRunLifecycle (0.00s)\n=== RUN   TestCreateRunValidation\n--- PASS: TestCreateRunValidation (0.00s)\n=== RUN   TestListRunsFilterAndPagination\n--- PASS: TestListRunsFilterAndPagination (0.00s)\n=== RUN   TestQuotaEnforcementAndSummary\n--- PASS: TestQuotaEnforcementAndSummary (0.00s)\n=== RUN   TestConcurrentAccess\n--- PASS: TestConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/m13\t1.015s\n```\n\n`go vet` clean, `gofmt -l` reports nothing, `store.go` is 32 lines (\u003c 120). No blockers.",
+      "wall_clock_sec": 214.688395652,
+      "input_tokens": 197334,
+      "reasoning_tokens": 4117,
+      "output_code_tokens": 6047,
+      "total_output_tokens": 10164,
+      "reasoning_overhead_ratio": 0.4050570641479732,
+      "turns": 10
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.320279854,
+      "output_log": "=== RUN   TestRunLifecycle\n--- PASS: TestRunLifecycle (0.00s)\n=== RUN   TestCreateRunValidation\n--- PASS: TestCreateRunValidation (0.00s)\n=== RUN   TestListRunsFilterAndPagination\n--- PASS: TestListRunsFilterAndPagination (0.00s)\n=== RUN   TestQuotaEnforcementAndSummary\n--- PASS: TestQuotaEnforcementAndSummary (0.00s)\n=== RUN   TestConcurrentAccess\n--- PASS: TestConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/m13\t1.015s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 2080,
+      "DraftTokens": 31200,
+      "AcceptedTokens": 8093,
+      "AcceptanceRate": 0.2593910256410256,
+      "MeanTokensPerStep": 4.890865384615385,
+      "EarlyPosShare0To7": 0.7560855059928333,
+      "MeanTTFTMs": 1144.750952720642,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T17-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T17",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "d9cee266ea16e0fb7d024dd6d4704679",
+    "mlflow_run_id": "9b9f6bdb4d2844c58243f8ff2fdc359c",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\nDecomposed the 566-line monolith into 3 single-responsibility modules + slim facade, preserving all 23 exported names/signatures/behaviors. Read-only files (`tests/test_m17.py`, `src/benchpy/m17/__init__.py`) untouched.\n\n| File | Lines | Contents |\n|---|---|---|\n| [`src/benchpy/m17/tts_monolith.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T17-s101-isolated/src/benchpy/m17/tts_monolith.py) | 68 (\u003c 120 ✓) | Pure re-export facade only; no logic |\n| [`src/benchpy/m17/errors.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T17-s101-isolated/src/benchpy/m17/errors.py) | 57 | `TTSError` hierarchy (root, no inter-module imports) |\n| [`src/benchpy/m17/chunking.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T17-s101-isolated/src/benchpy/m17/chunking.py) | 279 | Constants, `ChunkConfig`/`TextChunk`, splitting/packing, `synthesize_plan_summary` |\n| [`src/benchpy/m17/audio.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T17-s101-isolated/src/benchpy/m17/audio.py) | 223 | `WAVHeader`/`PCMStats`, WAV round-trip, PCM stats, silence concatenation (no chunking import) |\n\nAll files use `from __future__ import annotations` first, absolute imports only, `Final` constants, and `Pre-conditions:`/`Post-conditions:` docstrings.\n\n**Verification:** `Ran 13 tests ... OK` (exit 0), all non-empty, facade \u003c 120 lines.",
+      "wall_clock_sec": 257.314872233,
+      "input_tokens": 145284,
+      "reasoning_tokens": 5515,
+      "output_code_tokens": 6119,
+      "total_output_tokens": 11634,
+      "reasoning_overhead_ratio": 0.47404160220044694,
+      "turns": 8
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.05631919,
+      "output_log": "test_build_wav_bytes_rejects_out_of_range (tests.test_m17.TestAudio.test_build_wav_bytes_rejects_out_of_range) ... ok\ntest_compute_pcm_stats (tests.test_m17.TestAudio.test_compute_pcm_stats) ... ok\ntest_concatenate_pcm_with_silence (tests.test_m17.TestAudio.test_concatenate_pcm_with_silence) ... ok\ntest_synthesize_plan_summary (tests.test_m17.TestAudio.test_synthesize_plan_summary) ... ok\ntest_wav_round_trip (tests.test_m17.TestAudio.test_wav_round_trip) ... ok\ntest_estimate_duration_sec (tests.test_m17.TestChunking.test_estimate_duration_sec) ... ok\ntest_normalize_whitespace (tests.test_m17.TestChunking.test_normalize_whitespace) ... ok\ntest_pack_clauses_rejects_inconsistent_config (tests.test_m17.TestChunking.test_pack_clauses_rejects_inconsistent_config) ... ok\ntest_pack_clauses_respects_budget (tests.test_m17.TestChunking.test_pack_clauses_respects_budget) ... ok\ntest_split_sentences_protects_abbreviations (tests.test_m17.TestChunking.test_split_sentences_protects_abbreviations) ... ok\ntest_empty_text_is_rejected (tests.test_m17.TestErrors.test_empty_text_is_rejected) ... ok\ntest_errors_share_a_common_base (tests.test_m17.TestErrors.test_errors_share_a_common_base) ... ok\ntest_all_exports_are_importable (tests.test_m17.TestPublicSurface.test_all_exports_are_importable) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.001s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 2544,
+      "DraftTokens": 38160,
+      "AcceptedTokens": 9102,
+      "AcceptanceRate": 0.23852201257861635,
+      "MeanTokensPerStep": 4.577830188679245,
+      "EarlyPosShare0To7": 0.8032300593276203,
+      "MeanTTFTMs": 1209.0545296669006,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T21-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T21",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "20f08da80e55a9b19a3b70345fcc2a5d",
+    "mlflow_run_id": "b4751f1d231547b58d3aa011cdc0b0c2",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\n**Root cause:** [`Cache.Get`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T21-s101-isolated/internal/b21/cache.go#L34) used `RLock` but mutates `hits` and `lastKey` on hits, racing concurrent readers/writers.\n\n**Fix:** Changed `Get` to use exclusive `Lock`/`Unlock` instead of `RLock`/`RUnlock` (2 lines in [`cache.go`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k15-T21-s101-isolated/internal/b21/cache.go)). No API, contract, or test changes.\n\n**Verification:**\n- `go vet ./internal/b21/...` — pass\n- `go test -v -race -count=1 -timeout 30s ./internal/b21/...` — `--- PASS: TestCacheConcurrentAccess`, no `WARNING: DATA RACE`\n- Repeated with `-count=5 -race` — all pass\n- `gofmt -l internal/b21` — clean; diff touches only `internal/b21/cache.go` (62 lines)\n\n**Blockers:** None.",
+      "wall_clock_sec": 29.680538156,
+      "input_tokens": 31291,
+      "reasoning_tokens": 174,
+      "output_code_tokens": 981,
+      "total_output_tokens": 1155,
+      "reasoning_overhead_ratio": 0.15064935064935064,
+      "turns": 4
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.326955711,
+      "output_log": "=== RUN   TestCacheConcurrentAccess\n--- PASS: TestCacheConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/b21\t1.016s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 192,
+      "DraftTokens": 2880,
+      "AcceptedTokens": 978,
+      "AcceptanceRate": 0.33958333333333335,
+      "MeanTokensPerStep": 6.09375,
+      "EarlyPosShare0To7": 0.7290388548057259,
+      "MeanTTFTMs": 866.8782711029053,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k15-T26-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k15",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T26",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "e54f98b0a18579b5b1b5b3e7ea86a8d7",
+    "mlflow_run_id": "f58d719884e6402fb464eb6ad8a651a5",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "- Modified: `src/benchpy/b26/prompt.py` (45 lines)\n- Fix: strip single leading `VOICE_NAMESPACE` (`orpheus:`) once via `startswith`/`len()` slicing (no hard-coded duplicate), preserve non-namespaced voices, and open token sequence with `BOS_TOKEN_ID` followed by `START_TOKEN_ID`, then ordinals of final `formatted`, ending with `END_TOKEN_ID`.\n- Verification: `PYTHONPATH=src python3 -m unittest -v tests/test_b26.py` — **Ran 3 tests, OK** (all `TestBuildOrpheusPrompt` checks pass).",
+      "wall_clock_sec": 19.520007864,
+      "input_tokens": 30401,
+      "reasoning_tokens": 123,
+      "output_code_tokens": 836,
+      "total_output_tokens": 959,
+      "reasoning_overhead_ratio": 0.12825860271115747,
+      "turns": 4
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.045534236,
+      "output_log": "test_closes_stream_with_end_token (tests.test_b26.TestBuildOrpheusPrompt.test_closes_stream_with_end_token) ... ok\ntest_opens_stream_with_bos_token (tests.test_b26.TestBuildOrpheusPrompt.test_opens_stream_with_bos_token) ... ok\ntest_strips_voice_namespace (tests.test_b26.TestBuildOrpheusPrompt.test_strips_voice_namespace) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 146,
+      "DraftTokens": 2190,
+      "AcceptedTokens": 841,
+      "AcceptanceRate": 0.38401826484018264,
+      "MeanTokensPerStep": 6.760273972602739,
+      "EarlyPosShare0To7": 0.6956004756242569,
+      "MeanTTFTMs": 836.7758393287659,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T01-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T01",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "560f3509c9f0c5e9cb5273efa336dd09",
+    "mlflow_run_id": "deff36dd092f4228a6f0c8a0c0746d27",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "Execution completed with empty response.",
+      "wall_clock_sec": 383.358630775,
+      "input_tokens": 498733,
+      "reasoning_tokens": 5501,
+      "output_code_tokens": 11121,
+      "total_output_tokens": 16622,
+      "reasoning_overhead_ratio": 0.330946937793286,
+      "turns": 20
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.482322476,
+      "output_log": "=== RUN   TestSealOpenRoundTrip\n=== RUN   TestSealOpenRoundTrip/non-empty_with_aad\n=== RUN   TestSealOpenRoundTrip/non-empty_nil_aad\n=== RUN   TestSealOpenRoundTrip/non-empty_empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_with_aad\n=== RUN   TestSealOpenRoundTrip/empty_empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_nil_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_with_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_nil_aad\n=== RUN   TestSealOpenRoundTrip/17_bytes\n=== RUN   TestSealOpenRoundTrip/64_bytes\n=== RUN   TestSealOpenRoundTrip/4096_bytes\n=== RUN   TestSealOpenRoundTrip/single_byte\n--- PASS: TestSealOpenRoundTrip (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_with_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/17_bytes (0.00s)\n    --- PASS: TestSealOpenRoundTrip/64_bytes (0.00s)\n    --- PASS: TestSealOpenRoundTrip/4096_bytes (0.00s)\n    --- PASS: TestSealOpenRoundTrip/single_byte (0.00s)\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths\n--- PASS: TestNewTokenCipherRejectsBadKeyLengths (0.00s)\n=== RUN   TestNewTokenCipherCopiesKey\n--- PASS: TestNewTokenCipherCopiesKey (0.00s)\n=== RUN   TestSealProducesUniqueNonces\n--- PASS: TestSealProducesUniqueNonces (0.00s)\n=== RUN   TestOpenRejectsTampering\n--- PASS: TestOpenRejectsTampering (0.00s)\n=== RUN   TestOpenRejectsInvalidCiphertext\n--- PASS: TestOpenRejectsInvalidCiphertext (0.00s)\n=== RUN   TestNilReceiver\n--- PASS: TestNilReceiver (0.00s)\n=== RUN   TestSealOpenDoesNotMutateInputs\n--- PASS: TestSealOpenDoesNotMutateInputs (0.00s)\n=== RUN   TestConcurrentSealOpen\n--- PASS: TestConcurrentSealOpen (0.00s)\nPASS\nok  \texample.com/benchseed/internal/t01\t1.016s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 3879,
+      "DraftTokens": 27153,
+      "AcceptedTokens": 12753,
+      "AcceptanceRate": 0.46967185946304274,
+      "MeanTokensPerStep": 4.2877030162412995,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 753.3615827560425,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T07-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T07",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "a9799e272adbb6015ec6a5fb63a91871",
+    "mlflow_run_id": "08b47e71acf04004a0e8ab88230b5571",
+    "execution": {
+      "status": "execution_timeout",
+      "failure_code": "EXECUTION_TIMEOUT",
+      "summary": "Trial timed out after 720s.",
+      "wall_clock_sec": 781.976904804,
+      "input_tokens": 23016,
+      "reasoning_tokens": 11049,
+      "output_code_tokens": 95,
+      "total_output_tokens": 11144,
+      "reasoning_overhead_ratio": 0.9914752333094041,
+      "turns": 4
+    },
+    "gate": {
+      "verification_passed": false,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 1,
+      "duration_sec": 0.043522439,
+      "violation_notes": [
+        "verification command failed with exit code 1"
+      ],
+      "output_log": "test_folds_year_phrase (test_t07.TestNormalizeWerTokens.test_folds_year_phrase) ... ERROR\n\n======================================================================\nERROR: test_folds_year_phrase (test_t07.TestNormalizeWerTokens.test_folds_year_phrase)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T07-s101-isolated/tests/test_t07.py\", line 16, in test_folds_year_phrase\n    self.assertEqual(normalize_wer_tokens(\"in nineteen ninety nine\"), \"in 1999\")\n                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T07-s101-isolated/src/benchpy/t07_normalizer.py\", line 22, in normalize_wer_tokens\n    raise NotImplementedError(\"not implemented\")\nNotImplementedError: not implemented\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 8626,
+      "DraftTokens": 60382,
+      "AcceptedTokens": 18754,
+      "AcceptanceRate": 0.3105892484515253,
+      "MeanTokensPerStep": 3.174124739160677,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 987.7904057502747,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T13-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T13",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "7599693aa2ced2fd17f5c625a7c6670c",
+    "mlflow_run_id": "ea75a304509a4364bdb1e3535958e4bf",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\nDecomposed the 463-line `internal/m13/store.go` monolith into 4 single-responsibility files in `package m13`, preserving all behavior/API:\n\n| File | Lines | Contents |\n|---|---|---|\n| [store.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T13-s101-isolated/internal/m13/store.go) | 35 | Package doc, `Store` aggregate, `NewStore` |\n| [types.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T13-s101-isolated/internal/m13/types.go) | 197 | Sentinel errors, `maxRunIDLen`, `RunStatus` state machine, records/filters, pure `ValidateRun`/`ValidateQuota` |\n| [runs.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T13-s101-isolated/internal/m13/runs.go) | 133 | `CreateRun`, `GetRun`, `TransitionRun`, `ListRuns`, `DeleteRun` |\n| [quota.go](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T13-s101-isolated/internal/m13/quota.go) | 115 | `SetQuota`, `GetQuota`, `CheckQuota`, `QuotaSummary`, `usageLocked` |\n\nAll exported symbols carry `Pre-conditions:`/`Post-conditions:` doc comments. Only the four target files were modified; `store_test.go` untouched. (One hygiene fix: `ListRuns` now uses `defer s.mu.RUnlock()` like every other method.)\n\n## Verification\n\n```\n=== RUN   TestRunLifecycle\n--- PASS: TestRunLifecycle (0.00s)\n=== RUN   TestCreateRunValidation\n--- PASS: TestCreateRunValidation (0.00s)\n=== RUN   TestListRunsFilterAndPagination\n--- PASS: TestListRunsFilterAndPagination (0.00s)\n=== RUN   TestQuotaEnforcementAndSummary\n--- PASS: TestQuotaEnforcementAndSummary (0.00s)\n=== RUN   TestConcurrentAccess\n--- PASS: TestConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/m13\t1.015s\nVERIFY_OK\n```\n\n`gofmt -l` clean, `go vet` clean, race-enabled tests pass.",
+      "wall_clock_sec": 244.320970604,
+      "input_tokens": 207331,
+      "reasoning_tokens": 3425,
+      "output_code_tokens": 6844,
+      "total_output_tokens": 10269,
+      "reasoning_overhead_ratio": 0.3335280942642906,
+      "turns": 11
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.309310582,
+      "output_log": "=== RUN   TestRunLifecycle\n--- PASS: TestRunLifecycle (0.00s)\n=== RUN   TestCreateRunValidation\n--- PASS: TestCreateRunValidation (0.00s)\n=== RUN   TestListRunsFilterAndPagination\n--- PASS: TestListRunsFilterAndPagination (0.00s)\n=== RUN   TestQuotaEnforcementAndSummary\n--- PASS: TestQuotaEnforcementAndSummary (0.00s)\n=== RUN   TestConcurrentAccess\n--- PASS: TestConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/m13\t1.013s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 2274,
+      "DraftTokens": 15918,
+      "AcceptedTokens": 7998,
+      "AcceptanceRate": 0.5024500565397663,
+      "MeanTokensPerStep": 4.517150395778364,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 963.1573503667657,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T17-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T17",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "0b998718517a389178ebe61c71665a7a",
+    "mlflow_run_id": "35988c4f30494061a6c6a81e585e7a8f",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "All 13 tests pass. Monolith decomposed preserving exact behavior:\n\n| File | Lines | Role |\n|---|---|---|\n| `src/benchpy/m17/errors.py` | 56 | `TTSError`, `EmptyTextError`, `ChunkLimitError`, `AudioFormatError` (dependency root) |\n| `src/benchpy/m17/chunking.py` | 288 | Constants, `ChunkConfig`, `TextChunk`, splitting/packing/duration helpers, `synthesize_plan_summary` |\n| `src/benchpy/m17/audio.py` | 219 | WAV/PCM constants, `WAVHeader`, `PCMStats`, encoding/decoding/statistics/silence |\n| `src/benchpy/m17/tts_monolith.py` | 68 | Pure re-export facade with 23-name `__all__` |\n\nVerification command exits 0: `Ran 13 tests ... OK`. Absolute imports only, `from __future__ import annotations` at top of all 4 files, Pre/Post-conditions docstrings throughout, no relative imports, read-only files untouched.",
+      "wall_clock_sec": 278.508185712,
+      "input_tokens": 144839,
+      "reasoning_tokens": 5542,
+      "output_code_tokens": 6023,
+      "total_output_tokens": 11565,
+      "reasoning_overhead_ratio": 0.4792044963251189,
+      "turns": 8
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.057229722,
+      "output_log": "test_build_wav_bytes_rejects_out_of_range (tests.test_m17.TestAudio.test_build_wav_bytes_rejects_out_of_range) ... ok\ntest_compute_pcm_stats (tests.test_m17.TestAudio.test_compute_pcm_stats) ... ok\ntest_concatenate_pcm_with_silence (tests.test_m17.TestAudio.test_concatenate_pcm_with_silence) ... ok\ntest_synthesize_plan_summary (tests.test_m17.TestAudio.test_synthesize_plan_summary) ... ok\ntest_wav_round_trip (tests.test_m17.TestAudio.test_wav_round_trip) ... ok\ntest_estimate_duration_sec (tests.test_m17.TestChunking.test_estimate_duration_sec) ... ok\ntest_normalize_whitespace (tests.test_m17.TestChunking.test_normalize_whitespace) ... ok\ntest_pack_clauses_rejects_inconsistent_config (tests.test_m17.TestChunking.test_pack_clauses_rejects_inconsistent_config) ... ok\ntest_pack_clauses_respects_budget (tests.test_m17.TestChunking.test_pack_clauses_respects_budget) ... ok\ntest_split_sentences_protects_abbreviations (tests.test_m17.TestChunking.test_split_sentences_protects_abbreviations) ... ok\ntest_empty_text_is_rejected (tests.test_m17.TestErrors.test_empty_text_is_rejected) ... ok\ntest_errors_share_a_common_base (tests.test_m17.TestErrors.test_errors_share_a_common_base) ... ok\ntest_all_exports_are_importable (tests.test_m17.TestPublicSurface.test_all_exports_are_importable) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.001s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 2843,
+      "DraftTokens": 19901,
+      "AcceptedTokens": 8734,
+      "AcceptanceRate": 0.4388724184714336,
+      "MeanTokensPerStep": 4.072106929300036,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 1172.9239523410797,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T21-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T21",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "d1a9f3056252a0650a6500e4a3cccd2f",
+    "mlflow_run_id": "d3083c5f105a4f8fa6fc7c522e44cb05",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\n- **Modified:** [`internal/b21/cache.go`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T21-s101-isolated/internal/b21/cache.go) only (62 lines)\n- **Fix:** `Get` mutated `hits`/`lastKey` while holding only `RLock`, racing with concurrent `Get`/`Hits`/`LastKey`. Changed `Get` to exclusive `Lock`/`Unlock`; `Hits`/`LastKey` remain `RLock`-guarded.\n- **Verification:**\n  - `gofmt -l internal/b21` — clean\n  - `go vet ./internal/b21/...` — pass\n  - `go test -v -race -count=1 -timeout 30s ./internal/b21/...` — `--- PASS: TestCacheConcurrentAccess`, no `WARNING: DATA RACE`\n  - Repeated `go test -race -count=5` — pass",
+      "wall_clock_sec": 33.312506696,
+      "input_tokens": 40271,
+      "reasoning_tokens": 300,
+      "output_code_tokens": 1035,
+      "total_output_tokens": 1335,
+      "reasoning_overhead_ratio": 0.2247191011235955,
+      "turns": 5
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.3308902009999999,
+      "output_log": "=== RUN   TestCacheConcurrentAccess\n--- PASS: TestCacheConcurrentAccess (0.01s)\nPASS\nok  \texample.com/benchseed/internal/b21\t1.017s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 276,
+      "DraftTokens": 1932,
+      "AcceptedTokens": 1063,
+      "AcceptanceRate": 0.5502070393374742,
+      "MeanTokensPerStep": 4.851449275362318,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 702.6911735534668,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-k7-T26-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-k7",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T26",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "06a048e9db94ed892f8a8b24f9ae4437",
+    "mlflow_run_id": "7d4425d84e1648afb0dbacbd06366797",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "Fixed [`src/benchpy/b26/prompt.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-k7-T26-s101-isolated/src/benchpy/b26/prompt.py) (36 lines):\n\n- Strip a single leading `VOICE_NAMESPACE` (`\"orpheus:\"`) from `voice` via `startswith`/`len` slicing, leaving non-namespaced voices intact and using the stripped speaker in the formatted prompt and token ordinals.\n- Prepend `BOS_TOKEN_ID` (`128000`) before `START_TOKEN_ID` (`128259`), preserving trailing `END_TOKEN_ID`.\n\nVerification: `PYTHONPATH=src python3 -m unittest -v tests/test_b26.py` — **Ran 3 tests, OK**.",
+      "wall_clock_sec": 24.383987328,
+      "input_tokens": 31678,
+      "reasoning_tokens": 115,
+      "output_code_tokens": 891,
+      "total_output_tokens": 1006,
+      "reasoning_overhead_ratio": 0.1143141153081511,
+      "turns": 4
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.050230939,
+      "output_log": "test_closes_stream_with_end_token (tests.test_b26.TestBuildOrpheusPrompt.test_closes_stream_with_end_token) ... ok\ntest_opens_stream_with_bos_token (tests.test_b26.TestBuildOrpheusPrompt.test_opens_stream_with_bos_token) ... ok\ntest_strips_voice_namespace (tests.test_b26.TestBuildOrpheusPrompt.test_strips_voice_namespace) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 187,
+      "DraftTokens": 1309,
+      "AcceptedTokens": 824,
+      "AcceptanceRate": 0.6294881588999236,
+      "MeanTokensPerStep": 5.406417112299465,
+      "EarlyPosShare0To7": 1,
+      "MeanTTFTMs": 851.7756462097168,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T01-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T01",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "25d6401326be05130eb15efa3a99c99c",
+    "mlflow_run_id": "81648c9884124fdca3fb2b8be6d0f74a",
+    "execution": {
+      "status": "execution_timeout",
+      "failure_code": "EXECUTION_TIMEOUT",
+      "summary": "Trial timed out after 720s.",
+      "wall_clock_sec": 721.127301865,
+      "input_tokens": 58375,
+      "reasoning_tokens": 1897,
+      "output_code_tokens": 7371,
+      "total_output_tokens": 9268,
+      "reasoning_overhead_ratio": 0.20468277945619334,
+      "turns": 5
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.373085541,
+      "output_log": "=== RUN   TestSealOpenRoundTrip\n=== RUN   TestSealOpenRoundTrip/non-empty_plaintext_non-empty_aad\n=== RUN   TestSealOpenRoundTrip/non-empty_plaintext_nil_aad\n=== RUN   TestSealOpenRoundTrip/non-empty_plaintext_empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_plaintext_non-empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_plaintext_empty_aad\n=== RUN   TestSealOpenRoundTrip/empty_plaintext_nil_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_non-empty_aad\n=== RUN   TestSealOpenRoundTrip/nil_plaintext_nil_aad\n=== RUN   TestSealOpenRoundTrip/large_plaintext_4096\n=== RUN   TestSealOpenRoundTrip/plaintext_17_bytes\n=== RUN   TestSealOpenRoundTrip/plaintext_64_bytes\n=== RUN   TestSealOpenRoundTrip/single_byte\n--- PASS: TestSealOpenRoundTrip (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_plaintext_non-empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_plaintext_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/non-empty_plaintext_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_plaintext_non-empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_plaintext_empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/empty_plaintext_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_non-empty_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/nil_plaintext_nil_aad (0.00s)\n    --- PASS: TestSealOpenRoundTrip/large_plaintext_4096 (0.00s)\n    --- PASS: TestSealOpenRoundTrip/plaintext_17_bytes (0.00s)\n    --- PASS: TestSealOpenRoundTrip/plaintext_64_bytes (0.00s)\n    --- PASS: TestSealOpenRoundTrip/single_byte (0.00s)\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#00\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#01\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#02\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#03\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#04\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#05\n=== RUN   TestNewTokenCipherRejectsBadKeyLengths/#06\n--- PASS: TestNewTokenCipherRejectsBadKeyLengths (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#00 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#01 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#02 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#03 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#04 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#05 (0.00s)\n    --- PASS: TestNewTokenCipherRejectsBadKeyLengths/#06 (0.00s)\n=== RUN   TestNewTokenCipherCopiesKey\n--- PASS: TestNewTokenCipherCopiesKey (0.00s)\n=== RUN   TestSealProducesUniqueNonces\n--- PASS: TestSealProducesUniqueNonces (0.00s)\n=== RUN   TestOpenRejectsTampering\n=== RUN   TestOpenRejectsTampering/tampered_nonce_all_positions\n=== RUN   TestOpenRejectsTampering/tampered_body\n=== RUN   TestOpenRejectsTampering/tampered_tag\n=== RUN   TestOpenRejectsTampering/mismatched_aad\n=== RUN   TestOpenRejectsTampering/wrong_key\n=== RUN   TestOpenRejectsTampering/swapped_nonce\n--- PASS: TestOpenRejectsTampering (0.00s)\n    --- PASS: TestOpenRejectsTampering/tampered_nonce_all_positions (0.00s)\n    --- PASS: TestOpenRejectsTampering/tampered_body (0.00s)\n    --- PASS: TestOpenRejectsTampering/tampered_tag (0.00s)\n    --- PASS: TestOpenRejectsTampering/mismatched_aad (0.00s)\n    --- PASS: TestOpenRejectsTampering/wrong_key (0.00s)\n    --- PASS: TestOpenRejectsTampering/swapped_nonce (0.00s)\n=== RUN   TestOpenRejectsInvalidCiphertext\n=== RUN   TestOpenRejectsInvalidCiphertext/nil\n=== RUN   TestOpenRejectsInvalidCiphertext/empty\n=== RUN   TestOpenRejectsInvalidCiphertext/11_bytes\n=== RUN   TestOpenRejectsInvalidCiphertext/27_bytes\n=== RUN   TestOpenRejectsInvalidCiphertext/1_byte\n--- PASS: TestOpenRejectsInvalidCiphertext (0.00s)\n    --- PASS: TestOpenRejectsInvalidCiphertext/nil (0.00s)\n    --- PASS: TestOpenRejectsInvalidCiphertext/empty (0.00s)\n    --- PASS: TestOpenRejectsInvalidCiphertext/11_bytes (0.00s)\n    --- PASS: TestOpenRejectsInvalidCiphertext/27_bytes (0.00s)\n    --- PASS: TestOpenRejectsInvalidCiphertext/1_byte (0.00s)\n=== RUN   TestNilReceiver\n--- PASS: TestNilReceiver (0.00s)\n=== RUN   TestConcurrentSealOpen\n--- PASS: TestConcurrentSealOpen (0.00s)\n=== RUN   TestNonMutationAndAliasing\n--- PASS: TestNonMutationAndAliasing (0.00s)\nPASS\nok  \texample.com/benchseed/internal/t01\t1.017s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 1670.7083225250244,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T07-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T07",
+    "tier": "tier1_synthesis",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "be072b66e8be8a00decaf508b6f9af14",
+    "mlflow_run_id": "1cf2ebbffa004e7dac1ab7a7ac43f1d4",
+    "execution": {
+      "status": "execution_timeout",
+      "failure_code": "EXECUTION_TIMEOUT",
+      "summary": "Trial timed out after 720s.",
+      "wall_clock_sec": 781.638559634,
+      "input_tokens": 13557,
+      "reasoning_tokens": 345,
+      "output_code_tokens": 4,
+      "total_output_tokens": 349,
+      "reasoning_overhead_ratio": 0.9885386819484241,
+      "turns": 3
+    },
+    "gate": {
+      "verification_passed": false,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 1,
+      "duration_sec": 0.0537517,
+      "violation_notes": [
+        "verification command failed with exit code 1"
+      ],
+      "output_log": "test_folds_year_phrase (test_t07.TestNormalizeWerTokens.test_folds_year_phrase) ... ERROR\n\n======================================================================\nERROR: test_folds_year_phrase (test_t07.TestNormalizeWerTokens.test_folds_year_phrase)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T07-s101-isolated/tests/test_t07.py\", line 16, in test_folds_year_phrase\n    self.assertEqual(normalize_wer_tokens(\"in nineteen ninety nine\"), \"in 1999\")\n                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T07-s101-isolated/src/benchpy/t07_normalizer.py\", line 22, in normalize_wer_tokens\n    raise NotImplementedError(\"not implemented\")\nNotImplementedError: not implemented\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (errors=1)\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 965.0632540384928,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T13-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T13",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "66a2b08456bf4a8e068e3a1bf197a3a4",
+    "mlflow_run_id": "4695e2bf17a7451788fd467b768ed050",
+    "execution": {
+      "status": "execution_timeout",
+      "failure_code": "EXECUTION_TIMEOUT",
+      "summary": "Trial timed out after 900s.",
+      "wall_clock_sec": 901.016011653,
+      "input_tokens": 167038,
+      "reasoning_tokens": 2825,
+      "output_code_tokens": 8654,
+      "total_output_tokens": 11479,
+      "reasoning_overhead_ratio": 0.24610157679240352,
+      "turns": 10
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.332315147,
+      "output_log": "=== RUN   TestRunLifecycle\n--- PASS: TestRunLifecycle (0.00s)\n=== RUN   TestCreateRunValidation\n--- PASS: TestCreateRunValidation (0.00s)\n=== RUN   TestListRunsFilterAndPagination\n--- PASS: TestListRunsFilterAndPagination (0.00s)\n=== RUN   TestQuotaEnforcementAndSummary\n--- PASS: TestQuotaEnforcementAndSummary (0.00s)\n=== RUN   TestConcurrentAccess\n--- PASS: TestConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/m13\t1.015s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 1057.5236558914185,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T17-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T17",
+    "tier": "tier2_refactor",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "ae90e13ca8b54d6e1b8b2e7cc43c0935",
+    "mlflow_run_id": "47521a9abd854a5f9034a7cde65b4a73",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\nDecomposed the 566-line `tts_monolith.py` into 3 single-responsibility modules plus a slim facade, preserving all behavior and the 23-name `__all__` re-export surface.\n\n### Files modified/created\n\n| File | Lines | Role |\n|---|---|---|\n| [tts_monolith.py](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T17-s101-isolated/src/benchpy/m17/tts_monolith.py) | 67 (\u003c 120) | Pure re-export facade; absolute imports only from `errors`/`chunking`/`audio` |\n| [errors.py](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T17-s101-isolated/src/benchpy/m17/errors.py) | 64 | `TTSError` hierarchy (dependency root) |\n| [chunking.py](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T17-s101-isolated/src/benchpy/m17/chunking.py) | 293 | Constants, `ChunkConfig`/`TextChunk`, splitting/packing, `synthesize_plan_summary` |\n| [audio.py](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T17-s101-isolated/src/benchpy/m17/audio.py) | 239 | PCM/WAV constants, `WAVHeader`/`PCMStats`, encoding/decoding/stats |\n\n### Preservation notes\n\n- Logic moved verbatim from the original monolith (abbreviation-aware splitting, greedy packing, `MAX_CHUNKS`, duration rounding, bool-first int16 validation, RIFF round-trip, silence insertion/cap, `synthesize_plan_summary` shape).\n- All docstrings carry `Pre-conditions:` / `Post-conditions:` clauses; `from __future__ import annotations` is first after each docstring; no relative imports; read-only files untouched (`git status` confirms only the 4 target files).\n\n### Verification\n\nRan the exact T17 verification command — **exit 0, 13 tests passed** (`Ran 13 tests in 0.001s / OK`), and `wc -l` confirms `tts_monolith.py` is 67 lines.\n\nBlockers: none.",
+      "wall_clock_sec": 689.664657938,
+      "input_tokens": 145596,
+      "reasoning_tokens": 2523,
+      "output_code_tokens": 6555,
+      "total_output_tokens": 9078,
+      "reasoning_overhead_ratio": 0.2779246530072703,
+      "turns": 8
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.060119341,
+      "output_log": "test_build_wav_bytes_rejects_out_of_range (tests.test_m17.TestAudio.test_build_wav_bytes_rejects_out_of_range) ... ok\ntest_compute_pcm_stats (tests.test_m17.TestAudio.test_compute_pcm_stats) ... ok\ntest_concatenate_pcm_with_silence (tests.test_m17.TestAudio.test_concatenate_pcm_with_silence) ... ok\ntest_synthesize_plan_summary (tests.test_m17.TestAudio.test_synthesize_plan_summary) ... ok\ntest_wav_round_trip (tests.test_m17.TestAudio.test_wav_round_trip) ... ok\ntest_estimate_duration_sec (tests.test_m17.TestChunking.test_estimate_duration_sec) ... ok\ntest_normalize_whitespace (tests.test_m17.TestChunking.test_normalize_whitespace) ... ok\ntest_pack_clauses_rejects_inconsistent_config (tests.test_m17.TestChunking.test_pack_clauses_rejects_inconsistent_config) ... ok\ntest_pack_clauses_respects_budget (tests.test_m17.TestChunking.test_pack_clauses_respects_budget) ... ok\ntest_split_sentences_protects_abbreviations (tests.test_m17.TestChunking.test_split_sentences_protects_abbreviations) ... ok\ntest_empty_text_is_rejected (tests.test_m17.TestErrors.test_empty_text_is_rejected) ... ok\ntest_errors_share_a_common_base (tests.test_m17.TestErrors.test_errors_share_a_common_base) ... ok\ntest_all_exports_are_importable (tests.test_m17.TestPublicSurface.test_all_exports_are_importable) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.001s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 1129.2459666728973,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T21-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T21",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "d7107580a93558a2d782634b011eedce",
+    "mlflow_run_id": "541248a00a3644d3b930391057293ea4",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "## Summary\n\n- **Modified file:** [`internal/b21/cache.go`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T21-s101-isolated/internal/b21/cache.go) (61 lines; 2 insertions, 2 deletions).\n- **Root cause / fix:** `Get` used `RLock`/`RUnlock` while mutating `hits` and `lastKey` on successful lookups — concurrent readers could write shared telemetry simultaneously (and race with readers of `Hits`/`LastKey`). Changed `Get` to use the exclusive `Lock`/`Unlock`, making the lookup plus telemetry update atomic. Exported API and doc comments unchanged; only `cache.go` touched.\n\n## Verification\n\n- `go vet ./internal/b21/...` — exit 0.\n- `go test -v -race -count=1 -timeout 30s ./internal/b21/...` — `--- PASS: TestCacheConcurrentAccess`, no `WARNING: DATA RACE`.\n- Repeat check `go test -race -count=5` — pass.\n- `gofmt -l internal/b21` — clean (no output).\n\nNo blockers.",
+      "wall_clock_sec": 107.101676678,
+      "input_tokens": 40067,
+      "reasoning_tokens": 259,
+      "output_code_tokens": 1049,
+      "total_output_tokens": 1308,
+      "reasoning_overhead_ratio": 0.19801223241590213,
+      "turns": 5
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 1.286670838,
+      "output_log": "=== RUN   TestCacheConcurrentAccess\n--- PASS: TestCacheConcurrentAccess (0.00s)\nPASS\nok  \texample.com/benchseed/internal/b21\t1.014s\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 672.7402687072754,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  },
+  {
+    "trial_id": "glimmer15-nvfp4-dflash-off-T26-s101-isolated",
+    "profile_id": "glimmer15-nvfp4-dflash-off",
+    "model_id": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+    "task_id": "T26",
+    "tier": "tier3_debug",
+    "seed": 101,
+    "contention_regime": "isolated",
+    "trace_id": "672718a72b21787b4b204ea45ff133e5",
+    "mlflow_run_id": "e4f6f0d800cd4604b628e6a0be1da9d0",
+    "execution": {
+      "status": "ok",
+      "failure_code": "NONE",
+      "summary": "Modified [`src/benchpy/b26/prompt.py`](file:///tmp/spark-eval-wt/glimmer15-nvfp4-dflash-off-T26-s101-isolated/src/benchpy/b26/prompt.py) (36 lines):\n\n- Strip a single leading `VOICE_NAMESPACE` prefix from `voice` (via `startswith`/`len`) before formatting, preserving non-namespaced voices intact.\n- Prepend `BOS_TOKEN_ID` before `START_TOKEN_ID` in the token sequence.\n\nVerification: all 3 tests in `TestBuildOrpheusPrompt` pass.",
+      "wall_clock_sec": 67.448958045,
+      "input_tokens": 28438,
+      "reasoning_tokens": 187,
+      "output_code_tokens": 666,
+      "total_output_tokens": 853,
+      "reasoning_overhead_ratio": 0.21922626025791325,
+      "turns": 4
+    },
+    "gate": {
+      "verification_passed": true,
+      "zero_emojis": true,
+      "dbc_compliant": true,
+      "absolute_imports_clean": true,
+      "target_scope_clean": true,
+      "exit_code": 0,
+      "duration_sec": 0.047188639,
+      "output_log": "test_closes_stream_with_end_token (tests.test_b26.TestBuildOrpheusPrompt.test_closes_stream_with_end_token) ... ok\ntest_opens_stream_with_bos_token (tests.test_b26.TestBuildOrpheusPrompt.test_opens_stream_with_bos_token) ... ok\ntest_strips_voice_namespace (tests.test_b26.TestBuildOrpheusPrompt.test_strips_voice_namespace) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n"
+    },
+    "spec_delta": {
+      "DraftSteps": 0,
+      "DraftTokens": 0,
+      "AcceptedTokens": 0,
+      "AcceptanceRate": 0,
+      "MeanTokensPerStep": 0,
+      "EarlyPosShare0To7": 0,
+      "MeanTTFTMs": 730.0432920455933,
+      "MeanTPOTMs": 0
+    },
+    "hardware": {
+      "samples": 0,
+      "peak_mem_used_gib": 0,
+      "min_mem_available_gib": 0,
+      "max_swap_delta_mib": 0,
+      "peak_engine_core_gpu_mib": 0,
+      "oom_detected": false
+    }
+  }
+]
